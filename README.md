@@ -398,12 +398,16 @@ RK3588 NPU 任一支持数值格式（int8 / int16 / fp16）的表示能力：**
 
 ### 可行替代（后续工作）
 
-1. **量化感知训练（QAT）**：以 QAT 训练 int8 友好的 Paraformer 变体，从源头压缩
-   激活动态范围——最有希望的根治手段，可让 50 块全模型直接在 NPU w8a8 上
-   干净运行（无需 CPU 尾部）。可行性评估：主机 2× NVIDIA A40（48GB, CUDA
-   12.2）算力足够；需要原训练仓库（wenet/Paraformer）在训练循环中加伪量化
-   节点、中英双语 ASR 训练语料、约 1–2 天训练与评估迭代。成本显著高于已
-   交付的拼接路线，建议生产先用拼接路线，是否投入 QAT 另行决策；
+1. **量化感知训练（QAT）**：~~可行性评估待做~~ **已投入并完成实证**
+   （2026-11-30，完整记录见 [docs/qat.md](docs/qat.md)）：PyTorch QAT
+   （精确权重恢复 + 31k 双语数据 + 2×A40 1300 步，val loss 4.188）与
+   QDQ ONNX 导出（逐级位级一致）均成功；但 QDQ-ONNX → w8a8 RKNN 转换
+   **五条路径全部被 RKNN 2.5.0 工具链封死**（ONNX 直转 = Rockchip
+   issue #144 的 cal_bias fp16 bug；hybrid cfg 注入 296 条全锁；
+   per-channel no-op；auto_hybrid 深层 fp16 溢出 NaN；onnx2tf→TFLite
+   产物为 float 权重），板卡实测亦确认"QAT 权重 + PTQ 参数"失配会退化
+   为重复循环。交付维持拼接路线；复活条件：Rockchip 修复 issue #144，
+   或以 PyTorch FX 接口重做 QAT（docs/qat.md §9.4）；
 2. **动态范围更小的模型**：更浅的编码器（如 6–12 块 conformer 流式 ASR）可直接
    复用现有 NPU 管线（仅需替换模型转换）；
 3. **更新工具链/硬件**：后续 RKNN 版本若支持更大数值范围或逐层混合 int16，可
