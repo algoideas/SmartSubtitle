@@ -430,7 +430,7 @@ struct Index {
   build() {
     Column() {
       Row() {
-        Text('实时 AI 字幕')
+        Text('实时字幕')
           .fontSize(24)
           .fontWeight(FontWeight.Bold)
           .fontColor('#E6F2FF')

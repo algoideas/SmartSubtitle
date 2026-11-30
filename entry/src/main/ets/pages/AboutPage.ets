@@ -14,7 +14,7 @@ interface InfoRow {
 @Entry
 @Component
 struct AboutPage {
-  private appName: string = '实时 AI 字幕';
+  private appName: string = '实时字幕';
   private version: string = APP_VERSION;
   private license: string = 'Apache License 2.0';
 
