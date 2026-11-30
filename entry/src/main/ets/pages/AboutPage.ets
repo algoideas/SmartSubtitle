@@ -39,7 +39,7 @@ struct AboutPage {
       Row() {
         Text('‹')
           .fontSize(28)
-          .fontColor('#E6F2FF')
+          .fontColor($r('app.color.text_primary'))
           .width(24)
           .textAlign(TextAlign.Center)
           .onClick(() => {
@@ -48,7 +48,7 @@ struct AboutPage {
         Text('关于')
           .fontSize(20)
           .fontWeight(FontWeight.Bold)
-          .fontColor('#E6F2FF')
+          .fontColor($r('app.color.text_primary'))
           .margin({ left: 12 })
       }
       .width('100%')
@@ -69,19 +69,19 @@ struct AboutPage {
             Text(this.appName)
               .fontSize(20)
               .fontWeight(FontWeight.Bold)
-              .fontColor('#E6F2FF')
+              .fontColor($r('app.color.text_primary'))
               .margin({ bottom: 4 })
 
             Text(`版本 ${this.version}`)
               .fontSize(12)
-              .fontColor('#A0A0B0')
+              .fontColor($r('app.color.text_secondary'))
           }
           .width('100%')
           .padding({ top: 24, bottom: 24 })
           .alignItems(HorizontalAlign.Center)
 
           Divider()
-            .color('#2A2A40')
+            .color($r('app.color.divider_color'))
             .width('88%')
 
           // 主要功能
@@ -89,7 +89,7 @@ struct AboutPage {
             Text('主要功能')
               .fontSize(15)
               .fontWeight(FontWeight.Bold)
-              .fontColor('#E6F2FF')
+              .fontColor($r('app.color.text_primary'))
               .margin({ bottom: 12 })
               .alignSelf(ItemAlign.Start)
 
@@ -97,13 +97,13 @@ struct AboutPage {
               Row() {
                 Text('✓')
                   .fontSize(12)
-                  .fontColor('#4CAF7D')
+                  .fontColor($r('app.color.success_color'))
                   .width(24)
                   .textAlign(TextAlign.Center)
 
                 Text(item.label)
                   .fontSize(12)
-                  .fontColor('#C8C8D8')
+                  .fontColor($r('app.color.text_body'))
                   .layoutWeight(1)
                   .lineHeight(18)
               }
@@ -117,7 +117,7 @@ struct AboutPage {
           .alignItems(HorizontalAlign.Start)
 
           Divider()
-            .color('#2A2A40')
+            .color($r('app.color.divider_color'))
             .width('88%')
 
           // 致谢
@@ -125,7 +125,7 @@ struct AboutPage {
             Text('开源组件')
               .fontSize(15)
               .fontWeight(FontWeight.Bold)
-              .fontColor('#E6F2FF')
+              .fontColor($r('app.color.text_primary'))
               .margin({ bottom: 12 })
               .alignSelf(ItemAlign.Start)
 
@@ -133,12 +133,12 @@ struct AboutPage {
               Row() {
                 Text(item.label)
                   .fontSize(12)
-                  .fontColor('#C8C8D8')
+                  .fontColor($r('app.color.text_body'))
                   .width(120)
 
                 Text(item.value)
                   .fontSize(12)
-                  .fontColor('#A0A0B0')
+                  .fontColor($r('app.color.text_secondary'))
                   .layoutWeight(1)
                   .lineHeight(18)
               }
@@ -152,7 +152,7 @@ struct AboutPage {
           .alignItems(HorizontalAlign.Start)
 
           Divider()
-            .color('#2A2A40')
+            .color($r('app.color.divider_color'))
             .width('88%')
 
           // 法律声明
@@ -160,13 +160,13 @@ struct AboutPage {
             Text('法律声明')
               .fontSize(15)
               .fontWeight(FontWeight.Bold)
-              .fontColor('#E6F2FF')
+              .fontColor($r('app.color.text_primary'))
               .margin({ bottom: 12 })
               .alignSelf(ItemAlign.Start)
 
             Text('本应用遵循 Apache License 2.0 开源协议。应用内使用的第三方组件遵循其各自的开源协议, 详见开源组件列表。麦克风数据仅在本机完成识别, 不会上传至任何服务器。')
               .fontSize(12)
-              .fontColor('#A0A0B0')
+              .fontColor($r('app.color.text_secondary'))
               .lineHeight(20)
           }
           .width('100%')
@@ -175,7 +175,7 @@ struct AboutPage {
 
           Text(`© 2026 SmartSubtitle · ${this.license}`)
             .fontSize(12)
-            .fontColor('#6E6E88')
+            .fontColor($r('app.color.text_tertiary'))
             .margin({ top: 32, bottom: 32 })
         }
         .width('100%')
@@ -186,6 +186,6 @@ struct AboutPage {
     }
     .width('100%')
     .height('100%')
-    .backgroundColor('#0A0A14')
+    .backgroundColor($r('app.color.page_bg'))
   }
 }

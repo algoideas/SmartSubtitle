@@ -5,6 +5,8 @@ import worker, { MessageEvents } from '@ohos.worker';
 import { fileIo as fs } from '@kit.CoreFileKit';
 import { buffer } from '@kit.ArkTS';
 import { router } from '@kit.ArkUI';
+import { ConfigurationConstant } from '@kit.AbilityKit';
+import { SettingsStore, THEME_DARK, THEME_LIGHT, BACKEND_CPU, BACKEND_NPU } from '../common/Settings';
 
 const TAG = 'SmartSubtitle';
 const SAMPLE_RATE = 16000;
@@ -21,9 +23,10 @@ class Caption {
 @Entry
 @Component
 struct Index {
-  @State running: boolean = false;
-  @State backend: string = 'cpu';       // "cpu" | "npu"
-  @State language: string = 'zh';       // "zh" | "en" (UI hint; model covers zh+en)
+  @StorageLink('ss_running') running: boolean = false;
+  @StorageLink('ss_backend') backend: string = BACKEND_CPU;   // "cpu" | "npu"
+  @StorageLink('ss_language') language: string = 'zh';        // "zh" | "en" (UI hint; model covers zh+en)
+  @StorageLink('ss_theme') theme: string = THEME_DARK;        // "dark" | "light"
   @State captions: Caption[] = [];
   @State lastError: string = '';
   @State buttonPressed: boolean = false;
@@ -41,6 +44,23 @@ struct Index {
   private audioCapturer: audio.AudioCapturer | null = null;
   private reading: boolean = false;
   private subtitleWorker: worker.ThreadWorker | null = null;
+
+  aboutToAppear(): void {
+    // 加载持久化设置(主题/后端/语言)并把主题应用到窗口
+    SettingsStore.load(getContext(this)).then(() => {
+      this.applyTheme();
+    });
+  }
+
+  // 应用主题(ability 级配色模式, 与系统深色模式无关)
+  private applyTheme(): void {
+    try {
+      getContext(this).getApplicationContext().setColorMode(this.theme === THEME_LIGHT
+        ? ConfigurationConstant.ColorMode.COLOR_MODE_LIGHT
+        : ConfigurationConstant.ColorMode.COLOR_MODE_DARK);
+    } catch (e) {
+    }
+  }
 
   onSubtitleUpdate(text: string, isFinal: boolean): void {
     if (text.length === 0) {
@@ -255,42 +275,23 @@ struct Index {
     }
   }
 
-  // 设置卡片: 推理后端 / 字幕语言 (同一卡片, 控件等高)
+  // 识别配置摘要卡: 配置已移至设置页, 此处只读展示
   @Builder
   settingsCard() {
     Column() {
       Row() {
         Text('推理后端')
           .fontSize(14)
-          .fontColor('#A0A0B0')
+          .fontColor($r('app.color.text_secondary'))
         Blank()
-        // Select 不支持文字对齐, 用居中 Text + 下拉菜单实现
-        Text(this.backend === 'cpu' ? 'CPU (sherpa-onnx)' : 'NPU (RK3588)')
+        Text(this.getBackendLabel())
           .fontSize(14)
-          .fontColor('#E6F2FF')
+          .fontColor($r('app.color.text_primary'))
           .textAlign(TextAlign.Center)
-          .backgroundColor('#26263A')
+          .backgroundColor($r('app.color.chip_bg'))
           .borderRadius(8)
           .height(40)
           .width('55%')
-          .bindMenu([
-            {
-              value: 'CPU (sherpa-onnx)',
-              action: () => {
-                if (!this.running) {
-                  this.backend = 'cpu';
-                }
-              }
-            },
-            {
-              value: 'NPU (RK3588)',
-              action: () => {
-                if (!this.running) {
-                  this.backend = 'npu';
-                }
-              }
-            }
-          ])
       }
       .width('100%')
       .height(48)
@@ -299,12 +300,12 @@ struct Index {
       Row() {
         Text('字幕语言')
           .fontSize(14)
-          .fontColor('#A0A0B0')
+          .fontColor($r('app.color.text_secondary'))
         Blank()
         // Paraformer 中英双语模型同时识别中文与 English, 无需切换
         Text('中文 + English')
           .fontSize(14)
-          .fontColor('#E6F2FF')
+          .fontColor($r('app.color.text_primary'))
           .textAlign(TextAlign.Center)
           .height(40)
           .width('55%')
@@ -316,7 +317,7 @@ struct Index {
     .width('100%')
     .constraintSize({ maxWidth: 640 })
     .padding({ left: 16, right: 16, top: 12, bottom: 12 })
-    .backgroundColor('#1A1A2E')
+    .backgroundColor($r('app.color.card_bg'))
     .borderRadius(16)
     .margin({ bottom: 12 })
   }
@@ -326,13 +327,13 @@ struct Index {
   statusTexts() {
     Text(`当前推理后端: ${this.getBackendLabel()}`)
       .fontSize(13)
-      .fontColor('#8AB4F8')
+      .fontColor($r('app.color.accent'))
       .margin({ bottom: 8 })
 
     if (this.lastError !== '') {
       Text(this.lastError)
         .fontSize(13)
-        .fontColor('#FF6B6B')
+        .fontColor($r('app.color.error_color'))
         .margin({ bottom: 8 })
     }
   }
@@ -347,23 +348,23 @@ struct Index {
             Column() {
               Text(item.time)
                 .fontSize(11)
-                .fontColor('#8888A0')
+                .fontColor($r('app.color.caption_time'))
               Text(item.text)
                 .fontSize(20)
-                .fontColor(item.isFinal ? '#FFFFFF' : '#BFC8D8')
+                .fontColor(item.isFinal ? $r('app.color.subtitle_text') : $r('app.color.subtitle_text_partial'))
                 .textAlign(TextAlign.Center)
             }
             .width('94%')
             .padding(10)
             .margin({ bottom: 8 })
-            .backgroundColor(item.isFinal ? '#CC101018' : '#80101018')
+            .backgroundColor(item.isFinal ? $r('app.color.subtitle_bg_final') : $r('app.color.subtitle_bg_partial'))
             .borderRadius(12)
           }, (item: Caption, idx: number) => idx + '-' + item.text)
           if (this.captions.length === 0) {
             Text(this.running ? '正在聆听…' :
               (this.envChecking ? '环境检查进行中…' : '点击下方按钮开始实时字幕'))
               .fontSize(14)
-              .fontColor('#6E6E88')
+              .fontColor($r('app.color.text_tertiary'))
               .textAlign(TextAlign.Center)
           }
         }
@@ -378,7 +379,7 @@ struct Index {
     .width('100%')
     .constraintSize({ maxWidth: 640 })
     .padding(12)
-    .backgroundColor('#1A1A2E')
+    .backgroundColor($r('app.color.card_bg'))
     .borderRadius(16)
   }
 
@@ -391,8 +392,8 @@ struct Index {
       .constraintSize({ maxWidth: 400 })
       .height(40)
       .fontSize(14)
-      .fontColor('#E6F2FF')
-      .backgroundColor('#26263A')
+      .fontColor($r('app.color.btn_secondary_text'))
+      .backgroundColor($r('app.color.btn_secondary_bg'))
       .borderRadius(20)
       .margin({ top: 8 })
       .enabled(!this.running && !this.envChecking)
@@ -406,7 +407,7 @@ struct Index {
       .height(48)
       .fontSize(16)
       .fontColor('#FFFFFF')
-      .backgroundColor(this.running ? '#C8402F' : '#0A59F7')
+      .backgroundColor(this.running ? $r('app.color.btn_stop_bg') : $r('app.color.btn_primary_bg'))
       .borderRadius(24)
       .margin({ top: 8, bottom: 24 })
       .onTouch((event: TouchEvent) => {
@@ -433,15 +434,21 @@ struct Index {
         Text('实时字幕')
           .fontSize(24)
           .fontWeight(FontWeight.Bold)
-          .fontColor('#E6F2FF')
+          .fontColor($r('app.color.text_primary'))
           .layoutWeight(1)
 
         Image($r('app.media.ic_menu'))
           .width(24)
           .height(24)
           .objectFit(ImageFit.Contain)
-          .fillColor('#E6F2FF')
+          .fillColor($r('app.color.icon_main'))
           .bindMenu([
+            {
+              value: '设置',
+              action: () => {
+                router.pushUrl({ url: 'pages/Settings' });
+              }
+            },
             {
               value: '关于',
               action: () => {
@@ -483,7 +490,7 @@ struct Index {
     .width('100%')
     .height('100%')
     .padding({ left: this.pagePadding, right: this.pagePadding })
-    .backgroundColor('#12121E')
+    .backgroundColor($r('app.color.page_bg'))
     .onAreaChange((_old: Area, area: Area) => {
       // HarmonyOS 断点: md >= 600vp, lg >= 840vp; 留白分级 16/24/32vp
       const w = Number(area.width);

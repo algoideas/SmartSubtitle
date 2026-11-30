@@ -550,7 +550,9 @@ hdc shell aa start -a EntryAbility -b com.ohos.smartsubtitle
 | `core/cli/main.cc` | 独立 CLI：WAV/stdin/ALSA 麦克风三种输入 |
 | `entry/src/main/cpp/napi_init.cpp` | NAPI 桥接 + 线程安全回调（`napi_threadsafe_function`） |
 | `entry/src/main/ets/workers/SubtitleWorker.ets` | Worker 线程：承载耗时的引擎初始化与推理，结果经 `postMessage` 回传 |
-| `entry/src/main/ets/pages/Index.ets` | UI：麦克风采集（`@ohos.multimedia.audio` AudioCapturer）、模型预置复制、字幕滚动渲染、CPU/NPU 切换 |
+| `entry/src/main/ets/pages/Index.ets` | UI：麦克风采集（`@ohos.multimedia.audio` AudioCapturer）、模型预置复制、字幕滚动渲染、识别配置摘要（只读） |
+| `entry/src/main/ets/pages/Settings.ets` | 设置页：外观主题（深色/浅色）、推理后端（CPU/NPU）、字幕语言 |
+| `entry/src/main/ets/common/Settings.ets` | 设置持久化：Preferences（`ss_settings`）+ AppStorage 跨页联动 |
 | `entry/src/main/module.json5` | 权限声明：`MICROPHONE`、`INTERNET` |
 
 模型预置与加载：模型文件（`encoder.int8.onnx` / `decoder.int8.onnx` / `tokens.txt` / `silero_vad.onnx`）打包在 HAP 的
@@ -566,7 +568,9 @@ Worker，再 `postMessage` 到 UI 线程。采集回调中的 ArrayBuffer 属于
 解码方式：CPU 后端使用 `greedy_search`（当前 sherpa-onnx v1.10.30 构建仅支持贪心解码，
 `modified_beam_search` 会触发 "Unsupported decoding method" 并 abort）。
 
-双语说明：流式 Paraformer 中英双语模型可同时识别中文与 English，无需语言切换；UI 中"字幕语言"显示固定的"中文 + English"。
+双语说明：流式 Paraformer 中英双语模型可同时识别中文与 English，无需语言切换；设置页中"字幕语言"显示固定的"中文 + English"。
+
+应用设置与主题：右上角菜单进入设置页，可配置外观主题（深色/浅色）、推理后端（CPU/NPU，识别进行中不可切换）与字幕语言；设置经 Preferences（`ss_settings`）持久化，跨页面经 AppStorage 联动。主题配色定义于 `resources/base/element/color.json`（浅色）与 `resources/dark/element/color.json`（深色）双份资源，应用级配色模式经 `ApplicationContext.setColorMode`（API 18+）应用，与系统深色模式无关。
 
 实时管线时序：
 
