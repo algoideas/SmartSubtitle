@@ -103,11 +103,11 @@ struct SettingsPage {
     Column() {
       // 标题栏
       Row() {
-        Text('‹')
-          .fontSize(28)
-          .fontColor($r('app.color.text_primary'))
+        // 返回图标: base 黑色 / dark 白色, 随主题自动切换
+        Image($r('app.media.ic_back'))
           .width(24)
-          .textAlign(TextAlign.Center)
+          .height(24)
+          .objectFit(ImageFit.Contain)
           .onClick(() => {
             router.back();
           })
